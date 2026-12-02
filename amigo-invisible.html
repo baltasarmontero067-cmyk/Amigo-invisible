@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amigo invisible</title><style>
+body{margin:0;min-height:100vh;background:#123c2e;color:#fff8ec;font-family:system-ui,sans-serif;display:flex;justify-content:center;align-items:center}
+main{width:min(90vw,360px);text-align:center;padding:24px 0}
+select,input,button{box-sizing:border-box;width:100%;font-size:18px;padding:14px;margin:6px 0;border-radius:12px;border:0}
+input{text-transform:uppercase;text-align:center;letter-spacing:4px}
+button{background:#c8372d;color:#fff;font-weight:700}
+#out{min-height:90px;font-size:20px;margin-top:16px}#out b{display:block;font-size:38px;color:#ffd36b}
+</style></head><body><main><h1>🎁 Amigo invisible</h1><p>Elige tu nombre y escribe tu código secreto.</p>
+<form id="f"><select id="n" required><option value="">¿Quién eres?</option></select>
+<input id="c" maxlength="6" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" required>
+<button>Ver a quién me toca</button></form><div id="out" aria-live="polite"></div></main><script>
+const D={"Nico": ["kHP/XF0EZDuW+REuG/kM2Q==", "sP0i87IOMMIPPyBg", "HC/RUdTLn7iuhkBDTuj8ApyrxKsC"], "Balta": ["7W2y39TpnHns+x7/IF2GtA==", "8zsJHU4zzh9yyeSN", "BKlOEPkeC7cLIUmGm+smTgQRn4JH"], "Lucas": ["yMlvKzYeYQPIObIJuyeyfw==", "g3s5Y0CScHv9Fchn", "1mcAekXRaatnH/6Kk82imcym9VkeTg=="], "Alex": ["zlguADTe8e+9qJ2NnIyT4Q==", "ydnaSYu+pWkKhvtk", "Qs8nKlPEI1yn02OYWCWcslofMzk="], "Berni": ["AEhyrfTuEkAApnm8Fa1ZMg==", "gCeSD0wAiFklYNOA", "okJq5clfXlEDvyQn1hc2r391xcVtP8A="], "Isma": ["kboA8IQuESCsk3CJEp+arw==", "LYTRuqvvnVz+b0bR", "4HXZDgSx3autLSo4pCRz/hjQLez3"], "Domingo": ["XikxbIUKke+XjsE6YyH+Sg==", "AXyp5Bx1gev06QLm", "XH7LXRNZBl9quokhkiFqnX7YgZhY"], "Andreo": ["DlWZDVNJo9/3KPOYH5Q5Og==", "P4FJp7eWJ4LMxJVV", "R/58aERHLlfKvnd64R0SBkeovgI="], "Diego": ["fRI1nmmdpGSTF0t5dEideg==", "LA97lPRp9vASJLt8", "gJwaPz4WhpLdvbqlLIMr5RdoqcU="]},$=i=>document.getElementById(i),u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),E=new TextEncoder();
+for(const n in D)$("n").add(new Option(n,n));
+let timer;
+const clear=()=>{clearTimeout(timer);$("out").textContent=""};
+$("n").onchange=()=>{clear();$("c").value=""};
+$("f").onsubmit=async e=>{e.preventDefault();clear();const n=$("n").value;try{
+const[s,iv,ct]=D[n].map(u),m=await crypto.subtle.importKey("raw",E.encode($("c").value.trim().toUpperCase()),"PBKDF2",false,["deriveKey"]);
+const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:s,iterations:200000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["decrypt"]);
+const x=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},k,ct));
+$("out").append("Te toca regalar a",Object.assign(document.createElement("b"),{textContent:x}));$("c").value="";timer=setTimeout(clear,15000)
+}catch{$("out").textContent="Código incorrecto. Revisa tu nombre y el código."}};
+</script></body></html>
